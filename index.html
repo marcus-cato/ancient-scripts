@@ -53,7 +53,7 @@ return r.join("");
 function update(){
 const t=document.getElementById("input").value,cl=document.getElementById("classic").checked,dl=document.getElementById("delimiter").checked?"⁚":" ",ltr=document.getElementById("ltr").checked,box=document.getElementById("output");
 box.style.direction=ltr?"ltr":"rtl";
-box.style.textAlign=ltr?"left":"right";
+box.style.textAlign=ltr?"right":"left";
 box.textContent=t.split(/\s+/).map(w=>transliterateWord(w,cl)).filter(Boolean).join(dl);
 }
 function copyResult(){
