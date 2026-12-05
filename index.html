@@ -3,35 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Orkhon Script Transliterator</title>
+<title>Ancient Scripts Transliterator</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--accent:#58a6ff;--btn:#238636;--btn-hover:#2ea043}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;display:flex;justify-content:center}
-.container{width:100%;max-width:720px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-h1{margin-top:0;font-size:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
-textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;box-sizing:border-box;resize:vertical;margin-bottom:1.5rem}
+:root{--bg:#0b0f14;--card:#131820;--border:#262f3d;--text:#d1d8e0;--accent:#58a6ff;--btn:#238636;--btn-hover:#2ea043;--frost:rgba(165,214,255,0.12)}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;position:relative;overflow-x:hidden;transition:box-shadow .6s ease}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 130px 25px var(--frost);transition:box-shadow .6s ease;z-index:10}
+body.theme-futhark{--frost:rgba(235,245,255,0.22);--accent:#a5d6ff}
+body.theme-orkhon{--frost:rgba(88,166,255,0.14);--accent:#58a6ff}
+.container{width:100%;max-width:740px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem;box-shadow:0 12px 32px rgba(0,0,0,.5);position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
+h1{margin:0;font-size:1.4rem;letter-spacing:.3px}
+.tabs{display:flex;gap:.5rem;background:var(--bg);padding:.35rem;border-radius:10px;border:1px solid var(--border)}
+.tab{background:transparent;color:#8b949e;border:none;padding:.5rem 1rem;border-radius:7px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;resize:vertical;margin-bottom:1.25rem;transition:border-color .2s}
 textarea:focus{outline:none;border-color:var(--accent)}
-.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:100px;font-size:1.8rem;line-height:1.6;word-break:break-word;margin-bottom:1rem;direction:rtl;text-align:right;unicode-bidi:bidi-override}
-button{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer}
-button:hover{background:var(--btn-hover)}
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:110px;font-size:1.85rem;line-height:1.6;word-break:break-word;margin-bottom:1.25rem;transition:all .3s}
+.output-box.rtl{direction:rtl;text-align:right;unicode-bidi:bidi-override}
+.output-box.ltr{direction:ltr;text-align:left}
+.actions{display:flex;justify-content:space-between;align-items:center}
+.copy-btn{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s}
+.copy-btn:hover{background:var(--btn-hover)}
+.badge{font-size:.85rem;color:#8b949e}
 </style>
 </head>
-<body>
+<body class="theme-orkhon">
 <div class="container">
-<h1>Orkhon Script Transliterator <span>𐱅𐰇𐰼𐰰</span></h1>
-<textarea id="input" placeholder="Enter Orkhon / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
-<div class="output-box" id="output"></div>
-<button onclick="copyResult()">Copy Output</button>
+<header>
+<h1>Ancient Scripts <span id="header-glyph">𐱅𐰇𐰼𐰰</span></h1>
+<div class="tabs">
+<button class="tab active" onclick="setLang('orkhon',this)">Orkhon 𐱅𐰇𐰼𐰰</button>
+<button class="tab" onclick="setLang('futhark',this)">Elder Futhark ᚠᚢᚦ</button>
+</div>
+</header>
+<textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
+<div class="output-box rtl" id="output"></div>
+<div class="actions">
+<button class="copy-btn" onclick="copyResult()">Copy Output</button>
+<span class="badge" id="script-info">Old Turkic • Right-to-Left</span>
+</div>
 </div>
 <script>
-const DICTIONARY={"türk":"𐱅𐰇𐰼𐰰","turk":"𐱅𐰇𐰼𐰰","türük":"𐱅𐰇𐰼𐰰","tengri":"𐱅𐰭𐰼𐰃","tanrı":"𐱅𐰭𐰼𐰃","umay":"𐰆𐰢𐰖","kut":"𐰸𐰆𐱃","börü":"𐰋𐰇𐰼𐰇","boru":"𐰋𐰇𐰼𐰇","kurt":"𐰋𐰇𐰼𐰇","budun":"𐰉𐰆𐰑𐰣","millet":"𐰉𐰆𐰑𐰣","il":"𐰃𐰠","el":"𐰃𐰠","devlet":"𐰃𐰠","töre":"𐱅𐰇𐰼𐰇","tore":"𐱅𐰇𐰼𐰇","mengü":"𐰢𐰭𐰏𐰇","mengu":"𐰢𐰭𐰏𐰇","bengü":"𐰋𐰭𐰏𐰇","bengu":"𐰋𐰭𐰏𐰇","uçmağ":"𐰆𐰲𐰢𐰍","tamu":"𐱃𐰢𐰆","kam":"𐰴𐰢","otağ":"𐰆𐱃𐰍","pusat":"𐰯𐰆𐰽𐱃","sü":"𐰾𐰇","su":"𐰽𐰆𐰉","yağı":"𐰖𐰍𐰃","alp":"𐰀𐰞𐰯","er":"𐰼","eren":"𐰼𐰤","kağan":"𐰴𐰍𐰣","kagan":"𐰴𐰍𐰣","khagan":"𐰴𐰍𐰣","hakan":"𐰴𐰍𐰣","katun":"𐰴𐱃𐰆𐰣","khatun":"𐰴𐱃𐰆𐰣","hatun":"𐰴𐱃𐰆𐰣","tigin":"𐱅𐰃𐰏𐰤","tegin":"𐱅𐰃𐰏𐰤","şad":"𐱁𐰑","shad":"𐱁𐰑","yabgu":"𐰖𐰉𐰍𐰆","beg":"𐰋𐰏","bey":"𐰋𐰏","tarhan":"𐱃𐰺𐰴𐰣","tarkan":"𐱃𐰺𐰴𐰣","bilge":"𐰋𐰃𐰠𐰏𐰀","kültigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","kultigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","tonyukuk":"𐱃𐰆𐰪𐰸𐰸","bumın":"𐰉𐰆𐰢𐰣","bumin":"𐰉𐰆𐰢𐰣","istemi":"𐰃𐰾𐱅𐰢𐰃","oğuz":"𐰆𐰍𐰔","oguz":"𐰆𐰍𐰔","kıpçak":"𐰴𐰯𐰲𐰴","kipchak":"𐰴𐰯𐰲𐰴","uygur":"𐰆𐰖𐰍𐰆𐰺","uyghur":"𐰆𐰖𐰍𐰆𐰺","kırgız":"𐰴𐰃𐰺𐰴𐰔","kyrgyz":"𐰴𐰃𐰺𐰴𐰔","ötüken":"𐰇𐱅𐰰𐰤","otuken":"𐰇𐱅𐰰𐰤","orhun":"𐰆𐰺𐰴𐰆𐰣","orkhon":"𐰆𐰺𐰴𐰆𐰣","altay":"𐰀𐰞𐱃𐰖","altai":"𐰀𐰞𐱃𐰖","kün":"𐰜𐰤","kun":"𐰜𐰤","ay":"𐰀𐰖","yir":"𐰘𐰃𐰼","yer":"𐰘𐰃𐰼","sub":"𐰽𐰆𐰉","kök":"𐰜𐰰","kok":"𐰜𐰰","gök":"𐰜𐰰","tag":"𐱃𐰍","dağ":"𐱃𐰍","merhaba":"𐰾𐰤","selam":"𐰾𐰤𐰠𐰚","esen":"𐰾𐰤","esenlik":"𐰾𐰤𐰠𐰚","hoşgeldin":"𐰓𐰏𐰇⁚𐰚𐰠𐰓𐰭","güle":"𐰾𐰤⁚𐰉𐰺","hoşçakal":"𐰾𐰤⁚𐰉𐰺","teşekkür":"𐰀𐰞𐰴𐱁","teşekkürler":"𐰀𐰞𐰴𐱁","sağol":"𐰽𐰍⁚𐰉𐰆𐰞","lütfen":"𐰖𐰺𐰞𐰍𐰀","evet":"𐰘𐰢𐰀","hayır":"𐰖𐰸","yok":"𐰖𐰸","var":"𐰉𐰺","iyi":"𐰓𐰏𐰇","güzel":"𐰓𐰏𐰇","edgü":"𐰓𐰏𐰇","kötü":"𐰖𐰉𐰔","yabız":"𐰖𐰉𐰔","ben":"𐰋𐰤","sen":"𐰾𐰤","biz":"𐰋𐰃𐰔","siz":"𐰾𐰃𐰔","ne":"𐰤𐰀","kim":"𐰚𐰢","nasıl":"𐰤𐱅𐰏","nasılsın":"𐰾𐰤⁚𐰢𐰇⁚𐰾𐰤","dost":"𐰴𐰑𐱁","kardeş":"𐰴𐰑𐱁","sevgi":"𐰾𐰉𐰏𐰇","aşk":"𐰾𐰉𐰏𐰇","barış":"𐰉𐰺𐱁","savaş":"𐰾𐰇𐰭𐱁","zafer":"𐰆𐱃𐰍","özgürlük":"𐰼𐰚𐰠𐰚","hürriyet":"𐰼𐰚𐰠𐰚","ad":"𐰀𐱃","isim":"𐰀𐱃","dünya":"𐰀𐰲𐰆𐰣","acun":"𐰀𐰲𐰆𐰣","zaman":"𐰇𐰓","öd":"𐰇𐰓","ölüm":"𐰇𐰠𐰢","hayat":"𐰴𐰆𐱃","yaşam":"𐰴𐰆𐱃","akıl":"𐰇𐰏","bilgi":"𐰋𐰃𐰠𐰏"};
+let currentLang="orkhon";
+const ORKHON_DICT={"türk":"𐱅𐰇𐰼𐰰","turk":"𐱅𐰇𐰼𐰰","türük":"𐱅𐰇𐰼𐰰","tengri":"𐱅𐰭𐰼𐰃","tanrı":"𐱅𐰭𐰼𐰃","umay":"𐰆𐰢𐰖","kut":"𐰸𐰆𐱃","börü":"𐰋𐰇𐰼𐰇","boru":"𐰋𐰇𐰼𐰇","kurt":"𐰋𐰇𐰼𐰇","budun":"𐰉𐰆𐰑𐰣","millet":"𐰉𐰆𐰑𐰣","il":"𐰃𐰠","el":"𐰃𐰠","devlet":"𐰃𐰠","töre":"𐱅𐰇𐰼𐰇","tore":"𐱅𐰇𐰼𐰇","mengü":"𐰢𐰭𐰏𐰇","mengu":"𐰢𐰭𐰏𐰇","bengü":"𐰋𐰭𐰏𐰇","bengu":"𐰋𐰭𐰏𐰇","uçmağ":"𐰆𐰲𐰢𐰍","tamu":"𐱃𐰢𐰆","kam":"𐰴𐰢","otağ":"𐰆𐱃𐰍","pusat":"𐰯𐰆𐰽𐱃","sü":"𐰾𐰇","su":"𐰽𐰆𐰉","yağı":"𐰖𐰍𐰃","alp":"𐰀𐰞𐰯","er":"𐰼","eren":"𐰼𐰤","kağan":"𐰴𐰍𐰣","kagan":"𐰴𐰍𐰣","khagan":"𐰴𐰍𐰣","hakan":"𐰴𐰍𐰣","katun":"𐰴𐱃𐰆𐰣","khatun":"𐰴𐱃𐰆𐰣","hatun":"𐰴𐱃𐰆𐰣","tigin":"𐱅𐰃𐰏𐰤","tegin":"𐱅𐰃𐰏𐰤","şad":"𐱁𐰑","shad":"𐱁𐰑","yabgu":"𐰖𐰉𐰍𐰆","beg":"𐰋𐰏","bey":"𐰋𐰏","tarhan":"𐱃𐰺𐰴𐰣","tarkan":"𐱃𐰺𐰴𐰣","bilge":"𐰋𐰃𐰠𐰏𐰀","kültigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","kultigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","tonyukuk":"𐱃𐰆𐰪𐰸𐰸","bumın":"𐰉𐰆𐰢𐰣","bumin":"𐰉𐰆𐰢𐰣","istemi":"𐰃𐰾𐱅𐰢𐰃","oğuz":"𐰆𐰍𐰔","oguz":"𐰆𐰍𐰔","kıpçak":"𐰴𐰯𐰲𐰴","kipchak":"𐰴𐰯𐰲𐰴","uygur":"𐰆𐰖𐰍𐰆𐰺","uyghur":"𐰆𐰖𐰍𐰆𐰺","kırgız":"𐰴𐰃𐰺𐰴𐰔","kyrgyz":"𐰴𐰃𐰺𐰴𐰔","ötüken":"𐰇𐱅𐰰𐰤","otuken":"𐰇𐱅𐰰𐰤","orhun":"𐰆𐰺𐰴𐰆𐰣","orkhon":"𐰆𐰺𐰴𐰆𐰣","altay":"𐰀𐰞𐱃𐰖","altai":"𐰀𐰞𐱃𐰖","kün":"𐰜𐰤","kun":"𐰜𐰤","ay":"𐰀𐰖","yir":"𐰘𐰃𐰼","yer":"𐰘𐰃𐰼","sub":"𐰽𐰆𐰉","kök":"𐰜𐰰","kok":"𐰜𐰰","gök":"𐰜𐰰","tag":"𐱃𐰍","dağ":"𐱃𐰍","merhaba":"𐰾𐰤","selam":"𐰾𐰤𐰠𐰚","esen":"𐰾𐰤","esenlik":"𐰾𐰤𐰠𐰚","hoşgeldin":"𐰓𐰏𐰇⁚𐰚𐰠𐰓𐰭","güle":"𐰾𐰤⁚𐰉𐰺","hoşçakal":"𐰾𐰤⁚𐰉𐰺","teşekkür":"𐰀𐰞𐰴𐱁","teşekkürler":"𐰀𐰞𐰴𐱁","sağol":"𐰽𐰍⁚𐰉𐰆𐰞","lütfen":"𐰖𐰺𐰞𐰍𐰀","evet":"𐰘𐰢𐰀","hayır":"𐰖𐰸","yok":"𐰖𐰸","var":"𐰉𐰺","iyi":"𐰓𐰏𐰇","güzel":"𐰓𐰏𐰇","edgü":"𐰓𐰏𐰇","kötü":"𐰖𐰉𐰔","yabız":"𐰖𐰉𐰔","ben":"𐰋𐰤","sen":"𐰾𐰤","biz":"𐰋𐰃𐰔","siz":"𐰾𐰃𐰔","ne":"𐰤𐰀","kim":"𐰚𐰢","nasıl":"𐰤𐱅𐰏","nasılsın":"𐰾𐰤⁚𐰢𐰇⁚𐰾𐰤","dost":"𐰴𐰑𐱁","kardeş":"𐰴𐰑𐱁","sevgi":"𐰾𐰉𐰏𐰇","aşk":"𐰾𐰉𐰏𐰇","barış":"𐰉𐰺𐱁","savaş":"𐰾𐰇𐰭𐱁","zafer":"𐰆𐱃𐰍","özgürlük":"𐰼𐰚𐰠𐰚","hürriyet":"𐰼𐰚𐰠𐰚","ad":"𐰀𐱃","isim":"𐰀𐱃","dünya":"𐰀𐰲𐰆𐰣","acun":"𐰀𐰲𐰆𐰣","zaman":"𐰇𐰓","öd":"𐰇𐰓","ölüm":"𐰇𐰠𐰢","hayat":"𐰴𐰆𐱃","yaşam":"𐰴𐰆𐱃","akıl":"𐰇𐰏","bilgi":"𐰋𐰃𐰠𐰏"};
 const BACK=new Set(["a","ı","o","u"]),FRONT=new Set(["e","i","ö","ü"]);
 const VOWELS={"a":"𐰀","e":"𐰀","ı":"𐰃","i":"𐰃","o":"𐰆","u":"𐰆","ö":"𐰇","ü":"𐰇"};
 const CONS={"b":["𐰉","𐰋"],"d":["𐰑","𐰓"],"g":["𐰍","𐰏"],"ğ":["𐰍","𐰏"],"k":["𐰴","𐰚"],"l":["𐰞","𐰠"],"n":["𐰣","𐰤"],"r":["𐰺","𐰼"],"s":["𐰽","𐰾"],"t":["𐱃","𐱅"],"y":["𐰖","𐰘"],"c":["𐰲","𐰲"],"ç":["𐰲","𐰲"],"f":["𐰯","𐰯"],"h":["𐰴","𐰚"],"j":["𐰔","𐰔"],"m":["𐰢","𐰢"],"p":["𐰯","𐰯"],"ş":["𐱁","𐱁"],"v":["𐰉","𐰋"],"z":["𐰔","𐰔"]};
 const DIGRAPHS={"nç":"𐰨","nd":"𐰦","nt":"𐰦","ld":"𐰡","lt":"𐰡","ng":"𐰭","ñ":"𐰭","ny":"𐰪","sh":"𐱁","ch":"𐰲"};
-function transliterateWord(w){
+const FUTHARK_MAP={'f':'ᚠ','u':'ᚢ','th':'ᚦ','a':'ᚨ','r':'ᚱ','k':'ᚲ','g':'ᚷ','w':'ᚹ','h':'ᚺ','n':'ᚾ','i':'ᛁ','j':'ᛃ','ei':'ᛇ','p':'ᛈ','z':'ᛉ','s':'ᛋ','t':'ᛏ','b':'ᛒ','e':'ᛖ','m':'ᛗ','l':'ᛚ','ng':'ᛜ','d':'ᛞ','o':'ᛟ'};
+const FUTHARK_DICT={"i":"ᛖᚲ","am":"ᛖᛗ","god":"ᚨᚾᛋᚢᛉ","gods":"ᚨᚾᛋᛁᛉ","man":"ᛗᚨᚾᚨᛉ","water":"ᛚᚨᚷᚢᛉ","fire":"ᚠᛖᚺᚢ","sun":"ᛋᛟᚹᛁᛚᛟ","moon":"ᛗᛖᚾᛟ","earth":"ᛖᚱᚦᛟ","oak":"ᚨᛁᚲᛋ","magic":"ᚨᛚᚢ","protection":"ᚨᛚᚢ","master":"ᛖᚱᛁᛚᚨᛉ","rune":"ᚱᚢᚾᛟ","runes":"ᚱᚢᚾᛟᛉ","wolf":"ᚹᚢᛚᚠᚨᛉ","stone":"ᛋᛏᚨᛁᚾᚨᛉ","hello":"ᚺᚨᛁᛚᚨᛉ","hi":"ᚺᚨᛁᛚᚨᛉ","hail":"ᚺᚨᛁᛚᚨᛉ","greetings":"ᚺᚨᛁᛚᚨᛉ","welcome":"ᚹᛖᛚᚲᚢᛗᚨᛉ","farewell":"ᚠᚨᚱᛖᚹᛖᛚ","goodbye":"ᚠᚨᚱᛖᚹᛖᛚ","thanks":"ᚦᚨᚾᚲᛟᛉ","thank":"ᚦᚨᚾᚲᛟᛉ","yes":"ᛃᚨ","no":"ᚾᛖ","friend":"ᚠᚱᛁᛃᛟᚾᛞᛉ","brother":"ᛒᚱᛟᚦᛖᚱ","king":"ᚲᚢᚾᛁᚾᚷᚨᛉ","warrior":"ᚹᛁᚷᚨᚾᛞᛉ","sword":"ᛋᚹᛖᚱᛞᚨ","shield":"ᛋᚲᛖᛚᛞᚢᛉ","peace":"ᚠᚱᛁᚦᚢᛉ","war":"ᚹᛖᚱᛟ","love":"ᛚᚢᛒᛟ","life":"ᛚᛁᛒᚨ","death":"ᛞᚨᚢᚦᚢᛉ","fate":"ᚹᚢᚱᛞᛁᛉ","destiny":"ᚹᚢᚱᛞᛁᛉ","wisdom":"ᚹᛁᛋᛞᛟᛗᚨᛉ","power":"ᛗᚨᚺᛏᛁᛉ","strength":"ᛗᚨᚺᛏᛁᛉ"};
+
+function toOrkhon(w){
 const c=w.replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase().replace(/[^a-zçğıöşüñ]/g,"");
-if(!c)return"";if(DICTIONARY[c])return DICTIONARY[c];
+if(!c)return"";if(ORKHON_DICT[c])return ORKHON_DICT[c];
 let back=true;for(const x of c){if(BACK.has(x)){back=true;break}if(FRONT.has(x)){back=false;break}}
 let r=[],i=0;
 while(i<c.length){
@@ -43,15 +69,52 @@ r.push(ch);i++;
 }
 return r.join("");
 }
-function update(){
-const t=document.getElementById("input").value;
-document.getElementById("output").textContent=t.split(/\s+/).map(w=>transliterateWord(w)).filter(Boolean).join("⁚");
+
+function toFuthark(w){
+const clean=w.toLowerCase().replace(/[^a-z]/g,"");
+if(!clean)return"";if(FUTHARK_DICT[clean])return FUTHARK_DICT[clean];
+let s=clean.replace(/qu/g,"kw").replace(/c/g,"k").replace(/x/g,"ks").replace(/v/g,"w").replace(/y/g,"j");
+let p="";for(const ch of s)if(!p||ch!==p[p.length-1])p+=ch;
+let res="",i=0;
+while(i<p.length){
+if(i+1<p.length&&FUTHARK_MAP[p.slice(i,i+2)]){res+=FUTHARK_MAP[p.slice(i,i+2)];i+=2}
+else{res+=FUTHARK_MAP[p[i]]||p[i];i++}
 }
+return res;
+}
+
+function setLang(lang,btn){
+currentLang=lang;
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+btn.classList.add("active");
+const box=document.getElementById("output"),inp=document.getElementById("input"),info=document.getElementById("script-info"),glyph=document.getElementById("header-glyph");
+if(lang==="orkhon"){
+document.body.className="theme-orkhon";
+box.className="output-box rtl";
+inp.placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)";
+info.textContent="Old Turkic • Right-to-Left";
+glyph.textContent="𐱅𐰇𐰼𐰰";
+}else{
+document.body.className="theme-futhark";
+box.className="output-box ltr";
+inp.placeholder="Enter English / Proto-Germanic text... (e.g., Hail, I am a rune master)";
+info.textContent="Proto-Germanic • Left-to-Right";
+glyph.textContent="ᚠᚢᚦᚨᚱᚲ";
+}
+update();
+}
+
+function update(){
+const t=document.getElementById("input").value,box=document.getElementById("output");
+if(currentLang==="orkhon"){
+box.textContent=t.split(/\s+/).map(w=>toOrkhon(w)).filter(Boolean).join("⁚");
+}else{
+box.textContent=t.split(/\s+/).map(w=>toFuthark(w)).filter(Boolean).join("᛫");
+}
+}
+
 function copyResult(){
 const t=document.getElementById("output").textContent;if(!t)return;
-navigator.clipboard.writeText(t);const b=document.querySelector("button");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
+navigator.clipboard.writeText(t);const b=document.querySelector(".copy-btn");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
 }
 document.getElementById("input").addEventListener("input",update);
-</script>
-</body>
-</html>
