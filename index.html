@@ -10,6 +10,7 @@
             --card: #161b22;
             --border: #30363d;
             --text: #c9d1d9;
+            --muted: #8b949e;
             --accent: #58a6ff;
             --btn: #238636;
             --btn-hover: #2ea043;
@@ -76,11 +77,28 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 1.5rem;
-            min-height: 100px;
+            min-height: 90px;
             font-size: 1.8rem;
             line-height: 1.6;
             word-break: break-word;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .reading-box {
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 0.85rem 1.25rem;
+            font-size: 1rem;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .reading-text {
+            color: var(--accent);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1.05rem;
         }
         button {
             background: var(--btn);
@@ -102,15 +120,20 @@
     <div class="container">
         <h1>Orkhon Script Transliterator <span>𐱅𐰇𐰼𐰰</span></h1>
         
-        <textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Tengri biz menen)"></textarea>
+        <textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
         
         <div class="controls">
             <label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
             <label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
-            <label><input type="checkbox" id="ltr"> Left-to-Right (LTR) order</label>
+            <label><input type="checkbox" id="rtl"> Right-to-Left (RTL) order</label>
         </div>
 
         <div class="output-box" id="output"></div>
+        
+        <div class="reading-box">
+            <span>Reading / Transcription:</span>
+            <span class="reading-text" id="reading">-</span>
+        </div>
         
         <button onclick="copyResult()">Copy Output</button>
     </div>
@@ -152,99 +175,131 @@
             "yaşam": "𐰴𐰆𐱃", "akıl": "𐰇𐰏", "bilgi": "𐰋𐰃𐰠𐰏"
         };
 
-        const BACK_VOWELS = new Set(["a", "ı", "o", "u"]);
-        const FRONT_VOWELS = new Set(["e", "i", "ö", "ü"]);
+        const RUNES_TO_LATIN = {
+            "𐰀": "a/e", "𐰃": "ı/i", "𐰆": "o/u", "𐰇": "ö/ü",
+            "𐰉": "b¹", "𐰋": "b²", "𐰑": "d¹", "𐰓": "d²",
+            "𐰍": "g¹", "𐰏": "g²", "𐰴": "k¹", "𐰚": "k²",
+            "𐰞": "l¹", "𐰠": "l²", "𐰣": "n¹", "𐰤": "n²",
+            "𐰺": "r¹", "𐰼": "r²", "𐰽": "s¹", "𐰾": "s²",
+            "𐱃": "t¹", "𐱅": "t²", "𐰖": "y¹", "𐰘": "y²",
+            "𐰲": "ç", "𐰢": "m", "𐰯": "p", "𐱁": "ş", "𐰔": "z",
+            "𐰨": "nç", "𐰦": "nd/nt", "𐰡": "ld/lt", "𐰭": "ñ", "𐰪": "ny",
+            "𐰸": "ok/uk", "𐰜": "ök/ük", "⁚": " "
+        };
+
+        const ATTESTED_READINGS = {
+            "𐱅𐰇𐰼𐰰": "türük", "𐱅𐰭𐰼𐰃": "teñri", "𐰆𐰢𐰖": "umay", "𐰸𐰆𐱃": "kut",
+            "𐰋𐰇𐰼𐰇": "börü", "𐰉𐰆𐰑𐰣": "budun", "𐰃𐰠": "il", "𐱅𐰇𐰼𐰇": "törü",
+            "𐰢𐰭𐰏𐰇": "meñgü", "𐰋𐰭𐰏𐰇": "beñgü", "𐰆𐰲𐰢𐰍": "uçmağ", "𐱃𐰢𐰆": "tamu",
+            "𐰴𐰢": "kam", "𐰆𐱃𐰍": "otağ", "𐰯𐰆𐰽𐱃": "pusat", "𐰾𐰇": "sü",
+            "𐰖𐰍𐰃": "yağı", "𐰀𐰞𐰯": "alp", "𐰼": "er", "𐰼𐰤": "eren",
+            "𐰴𐰍𐰣": "kağan", "𐰴𐱃𐰆𐰣": "katun", "𐱅𐰃𐰏𐰤": "tigin", "𐱁𐰑": "şad",
+            "𐰖𐰉𐰍𐰆": "yabgu", "𐰋𐰏": "beg", "𐱃𐰺𐰴𐰣": "tarkan", "𐰋𐰃𐰠𐰏𐰀": "bilge",
+            "𐰚𐰇𐰠𐱅𐰃𐰏𐰤": "kül tigin", "𐱃𐰆𐰪𐰸𐰸": "tonyukuk", "𐰉𐰆𐰢𐰣": "bumın",
+            "𐰃𐰾𐱅𐰢𐰃": "istemi", "𐰆𐰍𐰔": "oğuz", "𐰴𐰯𐰲𐰴": "kıpçak",
+            "𐰆𐰖𐰍𐰆𐰺": "uygur", "𐰴𐰃𐰺𐰴𐰔": "kırgız", "𐰇𐱅𐰰𐰤": "ötüken",
+            "𐰆𐰺𐰴𐰆𐰣": "orkun", "𐰀𐰞𐱃𐰖": "altay", "𐰜𐰤": "kün", "𐰀𐰖": "ay",
+            "𐰘𐰃𐰼": "yir", "𐰽𐰆𐰉": "sub", "𐰜𐰰": "kök", "𐱃𐰍": "tağ",
+            "𐰾𐰤": "esen / sen", "𐰾𐰤𐰠𐰚": "esenlik", "𐰓𐰏𐰇": "edgü",
+            "𐰚𐰠𐰓𐰭": "keldiñ", "𐰉𐰺": "bar", "𐰀𐰞𐰴𐱁": "alkış", "𐰽𐰍": "sağ",
+            "𐰉𐰆𐰞": "bol", "𐰖𐰺𐰞𐰍𐰀": "yarlıga", "𐰘𐰢𐰀": "yeme", "𐰖𐰸": "yok",
+            "𐰖𐰉𐰔": "yabız", "𐰋𐰤": "ben", "𐰋𐰃𐰔": "biz", "𐰾𐰃𐰔": "siz",
+            "𐰤𐰀": "ne", "𐰚𐰢": "kim", "𐰤𐱅𐰏": "neteg", "𐰢𐰇": "mü",
+            "𐰴𐰑𐱁": "kadaş", "𐰾𐰉𐰏𐰇": "sevgü", "𐰉𐰺𐱁": "barış", "𐰾𐰇𐰭𐱁": "süñüş",
+            "𐰼𐰚𐰠𐰚": "erklik", "𐰀𐱃": "at", "𐰀𐰲𐰆𐰣": "acun", "𐰇𐰓": "öd",
+            "𐰇𐰠𐰢": "ölüm", "𐰴𐰆𐱃": "kut", "𐰇𐰏": "ög", "𐰋𐰃𐰠𐰏": "bilig"
+        };
+
+        const BACK_VOWELS = set("aıou");
+        const FRONT_VOWELS = set("eiöü");
         const VOWELS = { "a": "𐰀", "e": "𐰀", "ı": "𐰃", "i": "𐰃", "o": "𐰆", "u": "𐰆", "ö": "𐰇", "ü": "𐰇" };
         const CONSONANTS = {
-            "b": ["𐰉", "𐰋"], "d": ["𐰑", "𐰓"], "g": ["𐰍", "𐰏"], "ğ": ["𐰍", "𐰏"],
-            "k": ["𐰴", "𐰚"], "l": ["𐰞", "𐰠"], "n": ["𐰣", "𐰤"], "r": ["𐰺", "𐰼"],
-            "s": ["𐰽", "𐰾"], "t": ["𐱃", "𐱅"], "y": ["𐰖", "𐰘"], "c": ["𐰲", "𐰲"],
-            "ç": ["𐰲", "𐰲"], "f": ["𐰯", "𐰯"], "h": ["𐰴", "𐰚"], "j": ["𐰔", "𐰔"],
-            "m": ["𐰢", "𐰢"], "p": ["𐰯", "𐰯"], "ş": ["𐱁", "𐱁"], "v": ["𐰉", "𐰋"],
-            "z": ["𐰔", "𐰔"]
-        };
-        const DIGRAPHS = {
-            "nç": "𐰨", "nd": "𐰦", "nt": "𐰦", "ld": "𐰡", "lt": "𐰡", "ng": "𐰭", "ñ": "𐰭", "ny": "𐰪", "sh": "𐱁", "ch": "𐰲"
-        };
-
-        function transliterateWord(word, classic) {
-            const clean = word.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().replace(/[^a-zçğıöşüñ]/g, "");
-            if (!clean) return "";
-            if (DICTIONARY[clean]) return DICTIONARY[clean];
-
-            let isBack = true;
-            for (const ch of clean) {
-                if (BACK_VOWELS.has(ch)) { isBack = true; break; }
-                if (FRONT_VOWELS.has(ch)) { isBack = false; break; }
-            }
-
-            let res = [];
-            let i = 0;
-            while (i < clean.length) {
-                if (i + 1 < clean.length) {
-                    const pair = clean.slice(i, i + 2);
-                    if (["ok", "uk", "ko", "ku"].includes(pair)) { res.push("𐰸"); i += 2; continue; }
-                    if (["ök", "ük", "kö", "kü"].includes(pair)) { res.push("𐰜"); i += 2; continue; }
-                    if (DIGRAPHS[pair]) { res.push(DIGRAPHS[pair]); i += 2; continue; }
-                }
-
-                const ch = clean[i];
-                if (VOWELS[ch]) {
-                    if ((ch === "a" || ch === "e") && classic) {
-                        if (i === 0 || i === clean.length - 1) res.push(VOWELS[ch]);
-                    } else {
-                        res.push(VOWELS[ch]);
-                    }
-                    i++; continue;
-                }
-
-                if (CONSONANTS[ch]) {
-                    let localBack = isBack;
-                    let found = false;
-                    for (let j = i + 1; j < clean.length; j++) {
-                        if (BACK_VOWELS.has(clean[j])) { localBack = true; found = true; break; }
-                        if (FRONT_VOWELS.has(clean[j])) { localBack = false; found = true; break; }
-                    }
-                    if (!found) {
-                        for (let j = i - 1; j >= 0; j--) {
-                            if (BACK_VOWELS.has(clean[j])) { localBack = true; break; }
-                            if (FRONT_VOWELS.has(clean[j])) { localBack = false; break; }
-                        }
-                    }
-                    res.push(localBack ? CONSONANTS[ch][0] : CONSONANTS[ch][1]);
-                    i++; continue;
-                }
-
-                res.push(ch);
-                i++;
-            }
-            return res.join("");
-        }
-
-        function update() {
-            const text = document.getElementById("input").value;
-            const classic = document.getElementById("classic").checked;
-            const delimiter = document.getElementById("delimiter").checked ? "⁚" : " ";
-            const ltr = document.getElementById("ltr").checked;
-
-            const words = text.split(/\s+/).map(w => transliterateWord(w, classic)).filter(Boolean);
-            let output = words.join(delimiter);
-            if (ltr) output = [...output].reverse().join("");
-            document.getElementById("output").textContent = output;
-        }
-
-        function copyResult() {
-            const text = document.getElementById("output").textContent;
-            if (!text) return;
-            navigator.clipboard.writeText(text);
-            const btn = document.querySelector("button");
-            btn.textContent = "Copied!";
-            setTimeout(() => btn.textContent = "Copy Output", 1500);
-        }
-
-        document.getElementById("input").addEventListener("input", update);
-        document.getElementById("classic").addEventListener("change", update);
-        document.getElementById("delimiter").addEventListener("change", update);
-        document.getElementById("ltr").addEventListener("change", update);
-    </script>
-</body>
+            "b": ["𐰉", "𐰋"], "d": ["𐰑", "𐰓"], "g": ["𐰍", "𐰏"], "ğ": ["𐰍", "𐰏"],"k": ["𐰴", "𐰚"], "l": ["𐰞", "𐰠"], "n": ["𐰣", "𐰤"], "r": ["𐰺", "𐰼"],
+"s": ["𐰽", "𐰾"], "t": ["𐱃", "𐱅"], "y": ["𐰖", "𐰘"], "c": ["𐰲", "𐰲"],
+"ç": ["𐰲", "𐰲"], "f": ["𐰯", "𐰯"], "h": ["𐰴", "𐰚"], "j": ["𐰔", "𐰔"],
+"m": ["𐰢", "𐰢"], "p": ["𐰯", "𐰯"], "ş": ["𐱁", "𐱁"], "v": ["𐰉", "𐰋"],
+"z": ["𐰔", "𐰔"]
+};
+const DIGRAPHS = {
+"nç": "𐰨", "nd": "𐰦", "nt": "𐰦", "ld": "𐰡", "lt": "𐰡", "ng": "𐰭", "ñ": "𐰭", "ny": "𐰪", "sh": "𐱁", "ch": "𐰲"
+};
+function set(str) { return new Set(str.split("")); }
+function transliterateWord(word, classic) {
+const clean = word.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().replace(/[^a-zçğıöşüñ]/g, "");
+if (!clean) return "";
+if (DICTIONARY[clean]) return DICTIONARY[clean];
+let isBack = true;
+for (const ch of clean) {
+if (BACK_VOWELS.has(ch)) { isBack = true; break; }
+if (FRONT_VOWELS.has(ch)) { isBack = false; break; }
+}
+let res = [];
+let i = 0;
+while (i < clean.length) {
+if (i + 1 < clean.length) {
+const pair = clean.slice(i, i + 2);
+if (["ok", "uk", "ko", "ku"].includes(pair)) { res.push("𐰸"); i += 2; continue; }
+if (["ök", "ük", "kö", "kü"].includes(pair)) { res.push("𐰜"); i += 2; continue; }
+if (DIGRAPHS[pair]) { res.push(DIGRAPHS[pair]); i += 2; continue; }
+}
+const ch = clean[i];
+if (VOWELS[ch]) {
+if ((ch === "a" || ch === "e") && classic) {
+if (i === 0 || i === clean.length - 1) res.push(VOWELS[ch]);
+} else {
+res.push(VOWELS[ch]);
+}
+i++; continue;
+}
+if (CONSONANTS[ch]) {
+let localBack = isBack;
+let found = false;
+for (let j = i + 1; j < clean.length; j++) {
+if (BACK_VOWELS.has(clean[j])) { localBack = true; found = true; break; }
+if (FRONT_VOWELS.has(clean[j])) { localBack = false; found = true; break; }
+}
+if (!found) {
+for (let j = i - 1; j >= 0; j--) {
+if (BACK_VOWELS.has(clean[j])) { localBack = true; break; }
+if (FRONT_VOWELS.has(clean[j])) { localBack = false; break; }
+}
+}
+res.push(localBack ? CONSONANTS[ch][0] : CONSONANTS[ch][1]);
+i++; continue;
+}
+res.push(ch);
+i++;
+}
+return res.join("");
+}
+function getReading(runicWords) {
+if (!runicWords.length) return "-";
+const tokens = runicWords.join("⁚").split("⁚");
+return tokens.map(token => {
+if (ATTESTED_READINGS[token]) return ATTESTED_READINGS[token];
+return [...token].map(r => RUNES_TO_LATIN[r] || r).join("-");
+}).join(" ");
+}
+function update() {
+const text = document.getElementById("input").value;
+const classic = document.getElementById("classic").checked;
+const delimiter = document.getElementById("delimiter").checked ? "⁚" : " ";
+const rtl = document.getElementById("rtl").checked;
+const words = text.split(/\s+/).map(w => transliterateWord(w, classic)).filter(Boolean);
+let output = words.join(delimiter);
+if (rtl) output = [...output].reverse().join("");
+document.getElementById("output").textContent = output;
+document.getElementById("reading").textContent = getReading(words);
+}
+function copyResult() {
+const text = document.getElementById("output").textContent;
+if (!text) return;
+navigator.clipboard.writeText(text);
+const btn = document.querySelector("button");
+btn.textContent = "Copied!";
+setTimeout(() => btn.textContent = "Copy Output", 1500);
+}
+document.getElementById("input").addEventListener("input", update);
+document.getElementById("classic").addEventListener("change", update);
+document.getElementById("delimiter").addEventListener("change", update);
+document.getElementById("rtl").addEventListener("change", update);
