@@ -5,28 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ancient Scripts Transliterator</title>
 <style>
-:root{--bg:#0b0f14;--card:#131820;--border:#262f3d;--text:#d1d8e0;--accent:#58a6ff;--btn:#238636;--btn-hover:#2ea043;--frost:rgba(165,214,255,0.12)}
+:root{--bg:#0b0f14;--card:#131820;--border:#262f3d;--text:#d1d8e0;--accent:#58a6ff;--btn:#238636;--btn-hover:#2ea043;--frost:rgba(88,166,255,0.14)}
 *{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;position:relative;overflow-x:hidden;transition:box-shadow .6s ease}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 130px 25px var(--frost);transition:box-shadow .6s ease;z-index:10}
-body.theme-futhark{--frost:rgba(235,245,255,0.22);--accent:#a5d6ff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;position:relative;overflow-x:hidden;transition:color 1.2s ease}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 35px var(--frost);transition:box-shadow 1.2s cubic-bezier(.4,0,.2,1);z-index:10}
+body.theme-futhark{--frost:rgba(240,248,255,0.28);--accent:#bfe0ff}
 body.theme-orkhon{--frost:rgba(88,166,255,0.14);--accent:#58a6ff}
-.container{width:100%;max-width:740px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem;box-shadow:0 12px 32px rgba(0,0,0,.5);position:relative;z-index:1}
+.container{width:100%;max-width:740px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem;box-shadow:0 12px 32px rgba(0,0,0,.5);position:relative;z-index:1;transition:border-color 1.2s ease}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
-h1{margin:0;font-size:1.4rem;letter-spacing:.3px}
+h1{margin:0;font-size:1.4rem;letter-spacing:.3px;display:flex;align-items:center;gap:.5rem}
+#header-glyph{transition:opacity .6s ease,color 1.2s ease;color:var(--accent)}
 .tabs{display:flex;gap:.5rem;background:var(--bg);padding:.35rem;border-radius:10px;border:1px solid var(--border)}
-.tab{background:transparent;color:#8b949e;border:none;padding:.5rem 1rem;border-radius:7px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .25s}
+.tab{background:transparent;color:#8b949e;border:none;padding:.5rem 1rem;border-radius:7px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .6s ease}
 .tab:hover{color:var(--text)}
 .tab.active{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3)}
-textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;resize:vertical;margin-bottom:1.25rem;transition:border-color .2s}
+textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;resize:vertical;margin-bottom:1.25rem;transition:border-color .8s ease}
 textarea:focus{outline:none;border-color:var(--accent)}
-.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:110px;font-size:1.85rem;line-height:1.6;word-break:break-word;margin-bottom:1.25rem;transition:all .3s}
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:110px;font-size:1.85rem;line-height:1.6;word-break:break-word;margin-bottom:1.25rem;transition:opacity .45s ease,border-color .8s ease}
+.output-box.fade{opacity:.25}
 .output-box.rtl{direction:rtl;text-align:right;unicode-bidi:bidi-override}
 .output-box.ltr{direction:ltr;text-align:left}
 .actions{display:flex;justify-content:space-between;align-items:center}
-.copy-btn{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s}
+.copy-btn{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;transition:background .3s ease}
 .copy-btn:hover{background:var(--btn-hover)}
-.badge{font-size:.85rem;color:#8b949e}
+.badge{font-size:.85rem;color:#8b949e;transition:opacity .6s ease}
 </style>
 </head>
 <body class="theme-orkhon">
@@ -34,14 +36,14 @@ textarea:focus{outline:none;border-color:var(--accent)}
 <header>
 <h1>Ancient Scripts <span id="header-glyph">𐱅𐰇𐰼𐰰</span></h1>
 <div class="tabs">
-<button class="tab active" onclick="setLang('orkhon',this)">Orkhon 𐱅𐰇𐰼𐰰</button>
-<button class="tab" onclick="setLang('futhark',this)">Elder Futhark ᚠᚢᚦ</button>
+<button type="button" class="tab active" id="tab-orkhon">Orkhon 𐱅𐰇𐰼𐰰</button>
+<button type="button" class="tab" id="tab-futhark">Elder Futhark ᚠᚢᚦ</button>
 </div>
 </header>
 <textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
 <div class="output-box rtl" id="output"></div>
 <div class="actions">
-<button class="copy-btn" onclick="copyResult()">Copy Output</button>
+<button type="button" class="copy-btn" id="copy-btn">Copy Output</button>
 <span class="badge" id="script-info">Old Turkic • Right-to-Left</span>
 </div>
 </div>
@@ -83,38 +85,41 @@ else{res+=FUTHARK_MAP[p[i]]||p[i];i++}
 return res;
 }
 
-function setLang(lang,btn){
+function update(){
+const t=document.getElementById("input").value,box=document.getElementById("output");
+box.textContent=currentLang==="orkhon"?t.split(/\s+/).map(w=>toOrkhon(w)).filter(Boolean).join("⁚"):t.split(/\s+/).map(w=>toFuthark(w)).filter(Boolean).join("᛫");
+}
+
+function switchLang(lang){
+if(currentLang===lang)return;
 currentLang=lang;
-document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-btn.classList.add("active");
+document.getElementById("tab-orkhon").classList.toggle("active",lang==="orkhon");
+document.getElementById("tab-futhark").classList.toggle("active",lang==="futhark");
 const box=document.getElementById("output"),inp=document.getElementById("input"),info=document.getElementById("script-info"),glyph=document.getElementById("header-glyph");
+box.classList.add("fade");
+document.body.className=lang==="orkhon"?"theme-orkhon":"theme-futhark";
+setTimeout(()=>{
 if(lang==="orkhon"){
-document.body.className="theme-orkhon";
 box.className="output-box rtl";
 inp.placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)";
 info.textContent="Old Turkic • Right-to-Left";
 glyph.textContent="𐱅𐰇𐰼𐰰";
 }else{
-document.body.className="theme-futhark";
 box.className="output-box ltr";
 inp.placeholder="Enter English / Proto-Germanic text... (e.g., Hail, I am a rune master)";
 info.textContent="Proto-Germanic • Left-to-Right";
 glyph.textContent="ᚠᚢᚦᚨᚱᚲ";
 }
 update();
+},250);
 }
-
-function update(){
-const t=document.getElementById("input").value,box=document.getElementById("output");
-if(currentLang==="orkhon"){
-box.textContent=t.split(/\s+/).map(w=>toOrkhon(w)).filter(Boolean).join("⁚");
-}else{
-box.textContent=t.split(/\s+/).map(w=>toFuthark(w)).filter(Boolean).join("᛫");
-}
-}
-
-function copyResult(){
-const t=document.getElementById("output").textContent;if(!t)return;
-navigator.clipboard.writeText(t);const b=document.querySelector(".copy-btn");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
-}
+document.getElementById("tab-orkhon").addEventListener("click",()=>switchLang("orkhon"));
+document.getElementById("tab-futhark").addEventListener("click",()=>switchLang("futhark"));
 document.getElementById("input").addEventListener("input",update);
+document.getElementById("copy-btn").addEventListener("click",()=>{
+const t=document.getElementById("output").textContent;if(!t)return;
+navigator.clipboard.writeText(t);const b=document.getElementById("copy-btn");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
+});
+</script>
+</body>
+</html>
