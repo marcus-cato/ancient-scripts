@@ -13,7 +13,7 @@ textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--bor
 textarea:focus{outline:none;border-color:var(--accent)}
 .controls{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem;font-size:.95rem}
 label{display:flex;align-items:center;gap:.5rem;cursor:pointer}
-.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:100px;font-size:1.8rem;line-height:1.6;word-break:break-word;margin-bottom:1rem;text-align:right}
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:100px;font-size:1.8rem;line-height:1.6;word-break:break-word;margin-bottom:1rem;direction:rtl;text-align:right;unicode-bidi:bidi-override}
 button{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer}
 button:hover{background:var(--btn-hover)}
 </style>
@@ -25,7 +25,7 @@ button:hover{background:var(--btn-hover)}
 <div class="controls">
 <label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
 <label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
-<label><input type="checkbox" id="ltr" checked> Left-to-Right (LTR) order</label>
+<label><input type="checkbox" id="ltr"> Left-to-Right (LTR) order</label>
 </div>
 <div class="output-box" id="output"></div>
 <button onclick="copyResult()">Copy Output</button>
@@ -52,9 +52,9 @@ return r.join("");
 }
 function update(){
 const t=document.getElementById("input").value,cl=document.getElementById("classic").checked,dl=document.getElementById("delimiter").checked?"⁚":" ",ltr=document.getElementById("ltr").checked,box=document.getElementById("output");
-let out=t.split(/\s+/).map(w=>transliterateWord(w,cl)).filter(Boolean).join(dl);
-if(!ltr){out=[...out].reverse().join("");box.style.textAlign="right"}else{box.style.textAlign="left"}
-box.textContent=out;
+box.style.direction=ltr?"ltr":"rtl";
+box.style.textAlign=ltr?"left":"right";
+box.textContent=t.split(/\s+/).map(w=>transliterateWord(w,cl)).filter(Boolean).join(dl);
 }
 function copyResult(){
 const t=document.getElementById("output").textContent;if(!t)return;
