@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orkhon-transliterator"
+version = "1.0.0"
+description = "Phonetic and historical orthography-based Old Turkic (Orkhon) script transliterator."
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+    { name = "Marcus Cornelius Cato" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+orkhon = "orkhon.engine:cli"
