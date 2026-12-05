@@ -107,7 +107,7 @@
         <div class="controls">
             <label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
             <label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
-            <label><input type="checkbox" id="rtl"> Right-to-Left (RTL) order</label>
+            <label><input type="checkbox" id="ltr"> Left-to-Right (LTR) order</label>
         </div>
 
         <div class="output-box" id="output"></div>
@@ -225,11 +225,11 @@
             const text = document.getElementById("input").value;
             const classic = document.getElementById("classic").checked;
             const delimiter = document.getElementById("delimiter").checked ? "⁚" : " ";
-            const rtl = document.getElementById("rtl").checked;
+            const ltr = document.getElementById("ltr").checked;
 
             const words = text.split(/\s+/).map(w => transliterateWord(w, classic)).filter(Boolean);
             let output = words.join(delimiter);
-            if (rtl) output = [...output].reverse().join("");
+            if (ltr) output = [...output].reverse().join("");
             document.getElementById("output").textContent = output;
         }
 
@@ -245,6 +245,6 @@
         document.getElementById("input").addEventListener("input", update);
         document.getElementById("classic").addEventListener("change", update);
         document.getElementById("delimiter").addEventListener("change", update);
-        document.getElementById("rtl").addEventListener("change", update);
+        document.getElementById("ltr").addEventListener("change", update);
     </script>
 </body>
