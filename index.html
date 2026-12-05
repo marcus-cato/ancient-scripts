@@ -9,10 +9,8 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;display:flex;justify-content:center}
 .container{width:100%;max-width:720px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 h1{margin-top:0;font-size:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
-textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;box-sizing:border-box;resize:vertical;margin-bottom:1rem}
+textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;box-sizing:border-box;resize:vertical;margin-bottom:1.5rem}
 textarea:focus{outline:none;border-color:var(--accent)}
-.controls{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem;font-size:.95rem}
-label{display:flex;align-items:center;gap:.5rem;cursor:pointer}
 .output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:100px;font-size:1.8rem;line-height:1.6;word-break:break-word;margin-bottom:1rem;direction:rtl;text-align:right;unicode-bidi:bidi-override}
 button{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer}
 button:hover{background:var(--btn-hover)}
@@ -22,9 +20,6 @@ button:hover{background:var(--btn-hover)}
 <div class="container">
 <h1>Orkhon Script Transliterator <span>𐱅𐰇𐰼𐰰</span></h1>
 <textarea id="input" placeholder="Enter Orkhon / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
-<div class="controls">
-<label><input type="checkbox" id="rtl" checked> Right-to-Left (RTL) order</label>
-</div>
 <div class="output-box" id="output"></div>
 <button onclick="copyResult()">Copy Output</button>
 </div>
@@ -49,17 +44,14 @@ r.push(ch);i++;
 return r.join("");
 }
 function update(){
-const t=document.getElementById("input").value,rtl=document.getElementById("rtl").checked,box=document.getElementById("output");
-box.style.direction=rtl?"rtl":"ltr";
-box.style.textAlign=rtl?"right":"left";
-box.textContent=t.split(/\s+/).map(w=>transliterateWord(w)).filter(Boolean).join("⁚");
+const t=document.getElementById("input").value;
+document.getElementById("output").textContent=t.split(/\s+/).map(w=>transliterateWord(w)).filter(Boolean).join("⁚");
 }
 function copyResult(){
 const t=document.getElementById("output").textContent;if(!t)return;
 navigator.clipboard.writeText(t);const b=document.querySelector("button");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
 }
 document.getElementById("input").addEventListener("input",update);
-document.getElementById("rtl").addEventListener("change",update);
 </script>
 </body>
 </html>
