@@ -44,7 +44,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 <div class="output-box rtl" id="output"></div>
 <div class="actions">
 <button type="button" class="copy-btn" id="copy-btn">Copy Output</button>
-<span class="badge" id="script-info">Old Turkic • Right-to-Left</span>
+<span class="badge" id="script-info">Old Turkic • Orkhon</span>
 </div>
 </div>
 <script>
@@ -102,12 +102,12 @@ setTimeout(()=>{
 if(lang==="orkhon"){
 box.className="output-box rtl";
 inp.placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)";
-info.textContent="Old Turkic • Right-to-Left";
+info.textContent="Old Turkic • Orkhon";
 glyph.textContent="𐱅𐰇𐰼𐰰";
 }else{
 box.className="output-box ltr";
 inp.placeholder="Enter English / Proto-Germanic text... (e.g., Hail, I am a rune master)";
-info.textContent="Proto-Germanic • Left-to-Right";
+info.textContent="Proto-Germanic • Elder Futhark";
 glyph.textContent="ᚠᚢᚦᚨᚱᚲ";
 }
 update();
