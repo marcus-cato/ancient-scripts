@@ -1,248 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orkhon Script Transliterator</title>
-    <style>
-        :root {
-            --bg: #0d1117;
-            --card: #161b22;
-            --border: #30363d;
-            --text: #c9d1d9;
-            --accent: #58a6ff;
-            --btn: #238636;
-            --btn-hover: #2ea043;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 2rem 1rem;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 720px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-        }
-        h1 {
-            margin-top: 0;
-            font-size: 1.5rem;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        textarea {
-            width: 100%;
-            height: 120px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            padding: 1rem;
-            font-size: 1.1rem;
-            box-sizing: border-box;
-            resize: vertical;
-            margin-bottom: 1rem;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-            font-size: 0.95rem;
-        }
-        label {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-        }
-        .output-box {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            min-height: 100px;
-            font-size: 1.8rem;
-            line-height: 1.6;
-            word-break: break-word;
-            margin-bottom: 1rem;
-        }
-        button {
-            background: var(--btn);
-            color: #fff;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background: var(--btn-hover);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orkhon Script Transliterator</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--accent:#58a6ff;--btn:#238636;--btn-hover:#2ea043}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:2rem 1rem;display:flex;justify-content:center}
+.container{width:100%;max-width:720px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+h1{margin-top:0;font-size:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+textarea{width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:1rem;font-size:1.1rem;box-sizing:border-box;resize:vertical;margin-bottom:1rem}
+textarea:focus{outline:none;border-color:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem;font-size:.95rem}
+label{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;min-height:100px;font-size:1.8rem;line-height:1.6;word-break:break-word;margin-bottom:1rem;text-align:right}
+button{background:var(--btn);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:var(--btn-hover)}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Orkhon Script Transliterator <span>𐱅𐰇𐰼𐰰</span></h1>
-        
-        <textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
-        
-        <div class="controls">
-            <label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
-            <label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
-            <label><input type="checkbox" id="ltr"> Right-to-Left (LTR) order</label>
-        </div>
-
-        <div class="output-box" id="output"></div>
-        
-        <button onclick="copyResult()">Copy Output</button>
-    </div>
-
-    <script>
-        const DICTIONARY = {
-            "türk": "𐱅𐰇𐰼𐰰", "turk": "𐱅𐰇𐰼𐰰", "türük": "𐱅𐰇𐰼𐰰", "tengri": "𐱅𐰭𐰼𐰃", "tanrı": "𐱅𐰭𐰼𐰃",
-            "umay": "𐰆𐰢𐰖", "kut": "𐰸𐰆𐱃", "börü": "𐰋𐰇𐰼𐰇", "boru": "𐰋𐰇𐰼𐰇", "kurt": "𐰋𐰇𐰼𐰇",
-            "budun": "𐰉𐰆𐰑𐰣", "millet": "𐰉𐰆𐰑𐰣", "il": "𐰃𐰠", "el": "𐰃𐰠", "devlet": "𐰃𐰠",
-            "töre": "𐱅𐰇𐰼𐰇", "tore": "𐱅𐰇𐰼𐰇", "mengü": "𐰢𐰭𐰏𐰇", "mengu": "𐰢𐰭𐰏𐰇",
-            "bengü": "𐰋𐰭𐰏𐰇", "bengu": "𐰋𐰭𐰏𐰇", "uçmağ": "𐰆𐰲𐰢𐰍", "tamu": "𐱃𐰢𐰆",
-            "kam": "𐰴𐰢", "otağ": "𐰆𐱃𐰍", "pusat": "𐰯𐰆𐰽𐱃", "sü": "𐰾𐰇", "su": "𐰽𐰆𐰉",
-            "yağı": "𐰖𐰍𐰃", "alp": "𐰀𐰞𐰯", "er": "𐰼", "eren": "𐰼𐰤",
-            "kağan": "𐰴𐰍𐰣", "kagan": "𐰴𐰍𐰣", "khagan": "𐰴𐰍𐰣", "hakan": "𐰴𐰍𐰣",
-            "katun": "𐰴𐱃𐰆𐰣", "khatun": "𐰴𐱃𐰆𐰣", "hatun": "𐰴𐱃𐰆𐰣",
-            "tigin": "𐱅𐰃𐰏𐰤", "tegin": "𐱅𐰃𐰏𐰤", "şad": "𐱁𐰑", "shad": "𐱁𐰑",
-            "yabgu": "𐰖𐰉𐰍𐰆", "beg": "𐰋𐰏", "bey": "𐰋𐰏",
-            "tarhan": "𐱃𐰺𐰴𐰣", "tarkan": "𐱃𐰺𐰴𐰣", "bilge": "𐰋𐰃𐰠𐰏𐰀",
-            "kültigin": "𐰚𐰇𐰠𐱅𐰃𐰏𐰤", "kultigin": "𐰚𐰇𐰠𐱅𐰃𐰏𐰤", "tonyukuk": "𐱃𐰆𐰪𐰸𐰸",
-            "bumın": "𐰉𐰆𐰢𐰣", "bumin": "𐰉𐰆𐰢𐰣", "istemi": "𐰃𐰾𐱅𐰢𐰃",
-            "oğuz": "𐰆𐰍𐰔", "oguz": "𐰆𐰍𐰔", "kıpçak": "𐰴𐰯𐰲𐰴", "kipchak": "𐰴𐰯𐰲𐰴",
-            "uygur": "𐰆𐰖𐰍𐰆𐰺", "uyghur": "𐰆𐰖𐰍𐰆𐰺", "kırgız": "𐰴𐰃𐰺𐰴𐰔", "kyrgyz": "𐰴𐰃𐰺𐰴𐰔",
-            "ötüken": "𐰇𐱅𐰰𐰤", "otuken": "𐰇𐱅𐰰𐰤", "orhun": "𐰆𐰺𐰴𐰆𐰣", "orkhon": "𐰆𐰺𐰴𐰆𐰣",
-            "altay": "𐰀𐰞𐱃𐰖", "altai": "𐰀𐰞𐱃𐰖", "kün": "𐰜𐰤", "kun": "𐰜𐰤",
-            "ay": "𐰀𐰖", "yir": "𐰘𐰃𐰼", "yer": "𐰘𐰃𐰼", "sub": "𐰽𐰆𐰉",
-            "kök": "𐰜𐰰", "kok": "𐰜𐰰", "gök": "𐰜𐰰", "tag": "𐱃𐰍", "dağ": "𐱃𐰍",
-            "merhaba": "𐰾𐰤", "selam": "𐰾𐰤𐰠𐰚", "esen": "𐰾𐰤", "esenlik": "𐰾𐰤𐰠𐰚",
-            "hoşgeldin": "𐰓𐰏𐰇⁚𐰚𐰠𐰓𐰭", "güle": "𐰾𐰤⁚𐰉𐰺", "hoşçakal": "𐰾𐰤⁚𐰉𐰺",
-            "teşekkür": "𐰀𐰞𐰴𐱁", "teşekkürler": "𐰀𐰞𐰴𐱁", "sağol": "𐰽𐰍⁚𐰉𐰆𐰞",
-            "lütfen": "𐰖𐰺𐰞𐰍𐰀", "evet": "𐰘𐰢𐰀", "hayır": "𐰖𐰸", "yok": "𐰖𐰸",
-            "var": "𐰉𐰺", "iyi": "𐰓𐰏𐰇", "güzel": "𐰓𐰏𐰇", "edgü": "𐰓𐰏𐰇",
-            "kötü": "𐰖𐰉𐰔", "yabız": "𐰖𐰉𐰔", "ben": "𐰋𐰤", "sen": "𐰾𐰤",
-            "biz": "𐰋𐰃𐰔", "siz": "𐰾𐰃𐰔", "ne": "𐰤𐰀", "kim": "𐰚𐰢",
-            "nasıl": "𐰤𐱅𐰏", "nasılsın": "𐰾𐰤⁚𐰢𐰇⁚𐰾𐰤", "dost": "𐰴𐰑𐱁", "kardeş": "𐰴𐰑𐱁",
-            "sevgi": "𐰾𐰉𐰏𐰇", "aşk": "𐰾𐰉𐰏𐰇", "barış": "𐰉𐰺𐱁", "savaş": "𐰾𐰇𐰭𐱁",
-            "zafer": "𐰆𐱃𐰍", "özgürlük": "𐰼𐰚𐰠𐰚", "hürriyet": "𐰼𐰚𐰠𐰚",
-            "ad": "𐰀𐱃", "isim": "𐰀𐱃", "dünya": "𐰀𐰲𐰆𐰣", "acun": "𐰀𐰲𐰆𐰣",
-            "zaman": "𐰇𐰓", "öd": "𐰇𐰓", "ölüm": "𐰇𐰠𐰢", "hayat": "𐰴𐰆𐱃",
-            "yaşam": "𐰴𐰆𐱃", "akıl": "𐰇𐰏", "bilgi": "𐰋𐰃𐰠𐰏"
-        };
-
-        const BACK_VOWELS = new Set(["a", "ı", "o", "u"]);
-        const FRONT_VOWELS = new Set(["e", "i", "ö", "ü"]);
-        const VOWELS = { "a": "𐰀", "e": "𐰀", "ı": "𐰃", "i": "𐰃", "o": "𐰆", "u": "𐰆", "ö": "𐰇", "ü": "𐰇" };
-        const CONSONANTS = {
-            "b": ["𐰉", "𐰋"], "d": ["𐰑", "𐰓"], "g": ["𐰍", "𐰏"], "ğ": ["𐰍", "𐰏"],
-            "k": ["𐰴", "𐰚"], "l": ["𐰞", "𐰠"], "n": ["𐰣", "𐰤"], "r": ["𐰺", "𐰼"],
-            "s": ["𐰽", "𐰾"], "t": ["𐱃", "𐱅"], "y": ["𐰖", "𐰘"], "c": ["𐰲", "𐰲"],
-            "ç": ["𐰲", "𐰲"], "f": ["𐰯", "𐰯"], "h": ["𐰴", "𐰚"], "j": ["𐰔", "𐰔"],
-            "m": ["𐰢", "𐰢"], "p": ["𐰯", "𐰯"], "ş": ["𐱁", "𐱁"], "v": ["𐰉", "𐰋"],
-            "z": ["𐰔", "𐰔"]
-        };
-        const DIGRAPHS = {
-            "nç": "𐰨", "nd": "𐰦", "nt": "𐰦", "ld": "𐰡", "lt": "𐰡", "ng": "𐰭", "ñ": "𐰭", "ny": "𐰪", "sh": "𐱁", "ch": "𐰲"
-        };
-
-        function transliterateWord(word, classic) {
-            const clean = word.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().replace(/[^a-zçğıöşüñ]/g, "");
-            if (!clean) return "";
-            if (DICTIONARY[clean]) return DICTIONARY[clean];
-
-            let isBack = true;
-            for (const ch of clean) {
-                if (BACK_VOWELS.has(ch)) { isBack = true; break; }
-                if (FRONT_VOWELS.has(ch)) { isBack = false; break; }
-            }
-
-            let res = [];
-            let i = 0;
-            while (i < clean.length) {
-                if (i + 1 < clean.length) {
-                    const pair = clean.slice(i, i + 2);
-                    if (["ok", "uk", "ko", "ku"].includes(pair)) { res.push("𐰸"); i += 2; continue; }
-                    if (["ök", "ük", "kö", "kü"].includes(pair)) { res.push("𐰜"); i += 2; continue; }
-                    if (DIGRAPHS[pair]) { res.push(DIGRAPHS[pair]); i += 2; continue; }
-                }
-
-                const ch = clean[i];
-                if (VOWELS[ch]) {
-                    if ((ch === "a" || ch === "e") && classic) {
-                        if (i === 0 || i === clean.length - 1) res.push(VOWELS[ch]);
-                    } else {
-                        res.push(VOWELS[ch]);
-                    }
-                    i++; continue;
-                }
-
-                if (CONSONANTS[ch]) {
-                    let localBack = isBack;
-                    let found = false;
-                    for (let j = i + 1; j < clean.length; j++) {
-                        if (BACK_VOWELS.has(clean[j])) { localBack = true; found = true; break; }
-                        if (FRONT_VOWELS.has(clean[j])) { localBack = false; found = true; break; }
-                    }
-                    if (!found) {
-                        for (let j = i - 1; j >= 0; j--) {
-                            if (BACK_VOWELS.has(clean[j])) { localBack = true; break; }
-                            if (FRONT_VOWELS.has(clean[j])) { localBack = false; break; }
-                        }
-                    }
-                    res.push(localBack ? CONSONANTS[ch][0] : CONSONANTS[ch][1]);
-                    i++; continue;
-                }
-
-                res.push(ch);
-                i++;
-            }
-            return res.join("");
-        }
-
-        function update() {
-            const text = document.getElementById("input").value;
-            const classic = document.getElementById("classic").checked;
-            const delimiter = document.getElementById("delimiter").checked ? "⁚" : " ";
-            const ltr = document.getElementById("ltr").checked;
-            const words = text.split(/\s+/).map(w => transliterateWord(w, classic)).filter(Boolean);
-            let output = words.join(delimiter);
-            if (ltr) output = [...output].reverse().join("");
-            document.getElementById("output").textContent = output;
-            }
-            function copyResult() {
-            const text = document.getElementById("output").textContent;
-            if (!text) return;
-            navigator.clipboard.writeText(text);
-            const btn = document.querySelector("button");
-            btn.textContent = "Copied!";
-            setTimeout(() => btn.textContent = "Copy Output", 1500);
-            }
-            document.getElementById("input").addEventListener("input", update);
-            document.getElementById("classic").addEventListener("change", update);
-            document.getElementById("delimiter").addEventListener("change", update);
-            document.getElementById("ltr").addEventListener("change", update);
-        </script>
-    </body>
+<div class="container">
+<h1>Orkhon Script Transliterator <span>𐱅𐰇𐰼𐰰</span></h1>
+<textarea id="input" placeholder="Enter Turkic / Turkish text... (e.g., Merhaba, Tengri biz menen)"></textarea>
+<div class="controls">
+<label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
+<label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
+<label><input type="checkbox" id="ltr"> Left-to-Right (LTR) order</label>
+</div>
+<div class="output-box" id="output"></div>
+<button onclick="copyResult()">Copy Output</button>
+</div>
+<script>
+const DICTIONARY={"türk":"𐱅𐰇𐰼𐰰","turk":"𐱅𐰇𐰼𐰰","türük":"𐱅𐰇𐰼𐰰","tengri":"𐱅𐰭𐰼𐰃","tanrı":"𐱅𐰭𐰼𐰃","umay":"𐰆𐰢𐰖","kut":"𐰸𐰆𐱃","börü":"𐰋𐰇𐰼𐰇","boru":"𐰋𐰇𐰼𐰇","kurt":"𐰋𐰇𐰼𐰇","budun":"𐰉𐰆𐰑𐰣","millet":"𐰉𐰆𐰑𐰣","il":"𐰃𐰠","el":"𐰃𐰠","devlet":"𐰃𐰠","töre":"𐱅𐰇𐰼𐰇","tore":"𐱅𐰇𐰼𐰇","mengü":"𐰢𐰭𐰏𐰇","mengu":"𐰢𐰭𐰏𐰇","bengü":"𐰋𐰭𐰏𐰇","bengu":"𐰋𐰭𐰏𐰇","uçmağ":"𐰆𐰲𐰢𐰍","tamu":"𐱃𐰢𐰆","kam":"𐰴𐰢","otağ":"𐰆𐱃𐰍","pusat":"𐰯𐰆𐰽𐱃","sü":"𐰾𐰇","su":"𐰽𐰆𐰉","yağı":"𐰖𐰍𐰃","alp":"𐰀𐰞𐰯","er":"𐰼","eren":"𐰼𐰤","kağan":"𐰴𐰍𐰣","kagan":"𐰴𐰍𐰣","khagan":"𐰴𐰍𐰣","hakan":"𐰴𐰍𐰣","katun":"𐰴𐱃𐰆𐰣","khatun":"𐰴𐱃𐰆𐰣","hatun":"𐰴𐱃𐰆𐰣","tigin":"𐱅𐰃𐰏𐰤","tegin":"𐱅𐰃𐰏𐰤","şad":"𐱁𐰑","shad":"𐱁𐰑","yabgu":"𐰖𐰉𐰍𐰆","beg":"𐰋𐰏","bey":"𐰋𐰏","tarhan":"𐱃𐰺𐰴𐰣","tarkan":"𐱃𐰺𐰴𐰣","bilge":"𐰋𐰃𐰠𐰏𐰀","kültigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","kultigin":"𐰚𐰇𐰠𐱅𐰃𐰏𐰤","tonyukuk":"𐱃𐰆𐰪𐰸𐰸","bumın":"𐰉𐰆𐰢𐰣","bumin":"𐰉𐰆𐰢𐰣","istemi":"𐰃𐰾𐱅𐰢𐰃","oğuz":"𐰆𐰍𐰔","oguz":"𐰆𐰍𐰔","kıpçak":"𐰴𐰯𐰲𐰴","kipchak":"𐰴𐰯𐰲𐰴","uygur":"𐰆𐰖𐰍𐰆𐰺","uyghur":"𐰆𐰖𐰍𐰆𐰺","kırgız":"𐰴𐰃𐰺𐰴𐰔","kyrgyz":"𐰴𐰃𐰺𐰴𐰔","ötüken":"𐰇𐱅𐰰𐰤","otuken":"𐰇𐱅𐰰𐰤","orhun":"𐰆𐰺𐰴𐰆𐰣","orkhon":"𐰆𐰺𐰴𐰆𐰣","altay":"𐰀𐰞𐱃𐰖","altai":"𐰀𐰞𐱃𐰖","kün":"𐰜𐰤","kun":"𐰜𐰤","ay":"𐰀𐰖","yir":"𐰘𐰃𐰼","yer":"𐰘𐰃𐰼","sub":"𐰽𐰆𐰉","kök":"𐰜𐰰","kok":"𐰜𐰰","gök":"𐰜𐰰","tag":"𐱃𐰍","dağ":"𐱃𐰍","merhaba":"𐰾𐰤","selam":"𐰾𐰤𐰠𐰚","esen":"𐰾𐰤","esenlik":"𐰾𐰤𐰠𐰚","hoşgeldin":"𐰓𐰏𐰇⁚𐰚𐰠𐰓𐰭","güle":"𐰾𐰤⁚𐰉𐰺","hoşçakal":"𐰾𐰤⁚𐰉𐰺","teşekkür":"𐰀𐰞𐰴𐱁","teşekkürler":"𐰀𐰞𐰴𐱁","sağol":"𐰽𐰍⁚𐰉𐰆𐰞","lütfen":"𐰖𐰺𐰞𐰍𐰀","evet":"𐰘𐰢𐰀","hayır":"𐰖𐰸","yok":"𐰖𐰸","var":"𐰉𐰺","iyi":"𐰓𐰏𐰇","güzel":"𐰓𐰏𐰇","edgü":"𐰓𐰏𐰇","kötü":"𐰖𐰉𐰔","yabız":"𐰖𐰉𐰔","ben":"𐰋𐰤","sen":"𐰾𐰤","biz":"𐰋𐰃𐰔","siz":"𐰾𐰃𐰔","ne":"𐰤𐰀","kim":"𐰚𐰢","nasıl":"𐰤𐱅𐰏","nasılsın":"𐰾𐰤⁚𐰢𐰇⁚𐰾𐰤","dost":"𐰴𐰑𐱁","kardeş":"𐰴𐰑𐱁","sevgi":"𐰾𐰉𐰏𐰇","aşk":"𐰾𐰉𐰏𐰇","barış":"𐰉𐰺𐱁","savaş":"𐰾𐰇𐰭𐱁","zafer":"𐰆𐱃𐰍","özgürlük":"𐰼𐰚𐰠𐰚","hürriyet":"𐰼𐰚𐰠𐰚","ad":"𐰀𐱃","isim":"𐰀𐱃","dünya":"𐰀𐰲𐰆𐰣","acun":"𐰀𐰲𐰆𐰣","zaman":"𐰇𐰓","öd":"𐰇𐰓","ölüm":"𐰇𐰠𐰢","hayat":"𐰴𐰆𐱃","yaşam":"𐰴𐰆𐱃","akıl":"𐰇𐰏","bilgi":"𐰋𐰃𐰠𐰏"};
+const BACK=new Set(["a","ı","o","u"]),FRONT=new Set(["e","i","ö","ü"]);
+const VOWELS={"a":"𐰀","e":"𐰀","ı":"𐰃","i":"𐰃","o":"𐰆","u":"𐰆","ö":"𐰇","ü":"𐰇"};
+const CONS={"b":["𐰉","𐰋"],"d":["𐰑","𐰓"],"g":["𐰍","𐰏"],"ğ":["𐰍","𐰏"],"k":["𐰴","𐰚"],"l":["𐰞","𐰠"],"n":["𐰣","𐰤"],"r":["𐰺","𐰼"],"s":["𐰽","𐰾"],"t":["𐱃","𐱅"],"y":["𐰖","𐰘"],"c":["𐰲","𐰲"],"ç":["𐰲","𐰲"],"f":["𐰯","𐰯"],"h":["𐰴","𐰚"],"j":["𐰔","𐰔"],"m":["𐰢","𐰢"],"p":["𐰯","𐰯"],"ş":["𐱁","𐱁"],"v":["𐰉","𐰋"],"z":["𐰔","𐰔"]};
+const DIGRAPHS={"nç":"𐰨","nd":"𐰦","nt":"𐰦","ld":"𐰡","lt":"𐰡","ng":"𐰭","ñ":"𐰭","ny":"𐰪","sh":"𐱁","ch":"𐰲"};
+function transliterateWord(w,classic){
+const c=w.replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase().replace(/[^a-zçğıöşüñ]/g,"");
+if(!c)return"";if(DICTIONARY[c])return DICTIONARY[c];
+let back=true;for(const x of c){if(BACK.has(x)){back=true;break}if(FRONT.has(x)){back=false;break}}
+let r=[],i=0;
+while(i<c.length){
+if(i+1<c.length){const p=c.slice(i,i+2);if(["ok","uk","ko","ku"].includes(p)){r.push("𐰸");i+=2;continue}if(["ök","ük","kö","kü"].includes(p)){r.push("𐰜");i+=2;continue}if(DIGRAPHS[p]){r.push(DIGRAPHS[p]);i+=2;continue}}
+const ch=c[i];
+if(VOWELS[ch]){if((ch==="a"||ch==="e")&&classic){if(i===0||i===c.length-1)r.push(VOWELS[ch])}else r.push(VOWELS[ch]);i++;continue}
+if(CONS[ch]){let lb=back,f=false;for(let j=i+1;j<c.length;j++){if(BACK.has(c[j])){lb=true;f=true;break}if(FRONT.has(c[j])){lb=false;f=true;break}}if(!f)for(let j=i-1;j>=0;j--){if(BACK.has(c[j])){lb=true;break}if(FRONT.has(c[j])){lb=false;break}}r.push(lb?CONS[ch][0]:CONS[ch][1]);i++;continue}
+r.push(ch);i++;
+}
+return r.join("");
+}
+function update(){
+const t=document.getElementById("input").value,cl=document.getElementById("classic").checked,dl=document.getElementById("delimiter").checked?"⁚":" ",ltr=document.getElementById("ltr").checked,box=document.getElementById("output");
+let out=t.split(/\s+/).map(w=>transliterateWord(w,cl)).filter(Boolean).join(dl);
+if(!ltr){out=[...out].reverse().join("");box.style.textAlign="right"}else{box.style.textAlign="left"}
+box.textContent=out;
+}
+function copyResult(){
+const t=document.getElementById("output").textContent;if(!t)return;
+navigator.clipboard.writeText(t);const b=document.querySelector("button");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Output",1500);
+}
+["input","classic","delimiter","ltr"].forEach(id=>document.getElementById(id).addEventListener(id==="input"?"input":"change",update));
+</script>
+</body>
 </html>
