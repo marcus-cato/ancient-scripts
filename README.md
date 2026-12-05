@@ -2,7 +2,7 @@
 
 A phonetic and historical orthography-based Old Turkic (Orkhon) script transliterator.
 
-### [Launch Live Web App (No Installation Required)](https://github.io)
+### Live Web App:  https://marcus-cato.github.io/orkhon-transliterator/
 
 ---
 
@@ -16,21 +16,17 @@ A phonetic and historical orthography-based Old Turkic (Orkhon) script translite
 
 ## Installation & CLI Usage
 
-Install locally as a Python package:
-
 ```bash
 git clone https://github.com
 cd orkhon-transliterator
 pip install .
 ```
 
-### Command Line
 ```bash
 orkhon "Tengri biz menen"
-# Output: 𐱅𐰭𐰼𐰃⁚𐰋𐰃𐰔⁚𐰢𐰤𐰤
+# 𐱅𐰭𐰼𐰃⁚𐰋𐰃𐰔⁚𐰢𐰤𐰤
 ```
 
-### Python API
 ```python
 from orkhon import transliterate
 
