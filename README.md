@@ -2,7 +2,7 @@
 
 A phonetic and historical orthography-based Old Turkic (Orkhon) script transliterator.
 
-### <a href="https://marcus-cato.github.io/orkhon-transliterator/" target="_blank" rel="noopener noreferrer">Launch Live Web Page</a>
+### <a href="https://marcus-cato.github.io/ancient-scripts/" target="_blank" rel="noopener noreferrer">Launch Live Web Page</a>
 
 ---
 
