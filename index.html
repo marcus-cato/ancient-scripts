@@ -25,7 +25,7 @@ button:hover{background:var(--btn-hover)}
 <div class="controls">
 <label><input type="checkbox" id="classic" checked> Classical Orkhon Orthography (Omit medial a/e)</label>
 <label><input type="checkbox" id="delimiter" checked> Word delimiter (⁚)</label>
-<label><input type="checkbox" id="ltr"> Left-to-Right (LTR) order</label>
+<label><input type="checkbox" id="ltr" checked> Left-to-Right (LTR) order</label>
 </div>
 <div class="output-box" id="output"></div>
 <button onclick="copyResult()">Copy Output</button>
@@ -53,7 +53,7 @@ return r.join("");
 function update(){
 const t=document.getElementById("input").value,cl=document.getElementById("classic").checked,dl=document.getElementById("delimiter").checked?"⁚":" ",ltr=document.getElementById("ltr").checked,box=document.getElementById("output");
 let out=t.split(/\s+/).map(w=>transliterateWord(w,cl)).filter(Boolean).join(dl);
-if(!ltr){out=[...out].reverse().join("");box.style.textAlign="left"}else{box.style.textAlign="right"}
+if(!ltr){out=[...out].reverse().join("");box.style.textAlign="right"}else{box.style.textAlign="left"}
 box.textContent=out;
 }
 function copyResult(){
